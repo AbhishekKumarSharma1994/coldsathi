@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cold Sathii — Cold Chain Intelligence Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --ice:#e8f7ff;--deep:#0a1628;--navy:#0d1f3c;--mid:#122540;--steel:#1e3a5f;
+  --accent:#00c8e8;--accent2:#0097b2;--warm:#ffd166;--green:#06d6a0;
+  --red:#ef4565;--purple:#7b61ff;
+  --txt:#e2f0ff;--sub:#6a90b0;--hint:#3a5878;--border:#1e3a5f;--card:#0f1e35;
+  --r-sm:8px;--r-md:12px;--r-lg:18px;--r-xl:24px;
+  --shadow:0 4px 24px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--deep);color:var(--txt);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+h1,h2,h3{font-family:'Syne',sans-serif}
+input,select,textarea,button{font-family:'DM Sans',sans-serif}
+button{cursor:pointer}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:48px 48px;opacity:.15;pointer-events:none;z-index:0}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh;position:relative;z-index:1}
+.screen.active{display:flex}
+
+/* ── SETUP BANNER ── */
+#setup-banner{position:fixed;top:0;left:0;right:0;background:linear-gradient(90deg,#ff6b35,#f7c59f);color:#1a0a00;padding:10px 20px;font-size:13px;font-weight:600;text-align:center;z-index:9999;display:flex;align-items:center;justify-content:center;gap:10px}
+#setup-banner button{background:#1a0a00;color:#fff;border:none;border-radius:6px;padding:4px 12px;font-size:12px;cursor:pointer}
+
+/* ── DB CONFIG SCREEN ── */
+#screen-config{align-items:center;justify-content:center;padding:20px;flex-direction:column}
+.config-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-xl);padding:36px;max-width:520px;width:100%}
+.config-card h2{font-size:22px;font-weight:800;margin-bottom:6px;color:var(--accent)}
+.step-block{background:var(--mid);border-radius:var(--r-md);padding:14px 16px;margin-bottom:12px;font-size:13px;line-height:1.7;color:var(--sub)}
+.step-block strong{color:var(--txt)}
+.step-block code{background:rgba(0,200,232,.1);color:var(--accent);padding:2px 6px;border-radius:4px;font-size:12px}
+.sql-block{background:#060d18;border:1px solid var(--border);border-radius:var(--r-md);padding:14px;font-family:monospace;font-size:11px;color:#7fdbca;line-height:1.8;overflow-x:auto;margin:10px 0;white-space:pre}
+
+/* ── LOGIN ── */
+#screen-login{align-items:center;justify-content:center;padding:20px}
+.login-wrap{width:100%;max-width:460px}
+.login-logo{text-align:center;margin-bottom:40px}
+.login-logo .snowflake{font-size:52px;display:block;margin-bottom:10px;filter:drop-shadow(0 0 20px var(--accent))}
+.login-logo h1{font-size:34px;font-weight:800;letter-spacing:-1px;color:#fff}
+.login-logo h1 span{color:var(--accent)}
+.login-logo p{color:var(--sub);font-size:14px;margin-top:5px}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-xl);padding:32px;box-shadow:var(--shadow)}
+.role-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:22px}
+.role-btn{background:var(--mid);border:1.5px solid var(--border);border-radius:var(--r-md);padding:14px 8px;text-align:center;transition:all .2s;cursor:pointer}
+.role-btn:hover{border-color:var(--accent);background:rgba(0,200,232,.07)}
+.role-btn.sel{border-color:var(--accent);background:rgba(0,200,232,.12)}
+.role-btn .icon{font-size:22px;display:block;margin-bottom:6px}
+.role-btn .rl{font-size:12px;font-weight:600}
+.role-btn .rd{font-size:10px;color:var(--sub);margin-top:2px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.form-group input{width:100%;background:var(--mid);border:1.5px solid var(--border);border-radius:var(--r-md);padding:11px 14px;color:var(--txt);font-size:15px;outline:none;transition:border-color .2s}
+.form-group input:focus{border-color:var(--accent)}
+.otp-row{display:flex;gap:8px}
+.otp-row input{flex:1;text-align:center;font-size:20px;font-weight:700;letter-spacing:4px}
+.btn-primary{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:var(--r-md);color:#001820;font-size:15px;font-weight:700;padding:13px;transition:opacity .2s}
+.btn-primary:hover{opacity:.88}
+.otp-hint{text-align:center;font-size:13px;color:var(--sub);margin-top:10px}
+.otp-hint span{color:var(--accent);cursor:pointer}
+
+/* ── APP SHELL ── */
+#screen-app{flex-direction:column}
+.topbar{background:var(--navy);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100}
+.topbar-logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#fff}
+.topbar-logo span{color:var(--accent)}
+.topbar-meta{display:flex;align-items:center;gap:12px}
+.avatar{width:34px;height:34px;border-radius:50%;background:rgba(0,200,232,.15);border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--accent)}
+.topbar-name{font-size:13px;font-weight:500}
+.topbar-role{font-size:11px;color:var(--sub)}
+.db-badge{display:flex;align-items:center;gap:5px;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:600}
+.db-badge.ok{background:rgba(6,214,160,.1);border:1px solid rgba(6,214,160,.3);color:var(--green)}
+.db-badge.sync{background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.3);color:var(--warm);animation:pulse 1s infinite}
+.db-badge.err{background:rgba(239,69,101,.1);border:1px solid rgba(239,69,101,.3);color:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.chip{display:inline-flex;align-items:center;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;white-space:nowrap}
+.chip-acc{background:rgba(0,200,232,.1);border:1px solid rgba(0,200,232,.3);color:var(--accent)}
+.chip-warm{background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.3);color:var(--warm)}
+.chip-green{background:rgba(6,214,160,.1);border:1px solid rgba(6,214,160,.3);color:var(--green)}
+.chip-red{background:rgba(239,69,101,.1);border:1px solid rgba(239,69,101,.3);color:var(--red)}
+.chip-gray{background:rgba(106,144,176,.1);border:1px solid rgba(106,144,176,.25);color:var(--sub)}
+.logout-btn{background:transparent;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--sub);font-size:12px;padding:6px 12px}
+.logout-btn:hover{color:var(--red);border-color:var(--red)}
+.app-body{display:flex;flex:1;min-height:calc(100vh - 60px)}
+.sidebar{width:220px;background:var(--navy);border-right:1px solid var(--border);padding:16px 0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;flex-shrink:0}
+.sidebar-section{padding:6px 16px;font-size:10px;font-weight:700;color:var(--hint);text-transform:uppercase;letter-spacing:1px;margin-top:14px;margin-bottom:4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;transition:all .2s;border-left:3px solid transparent;font-size:14px;font-weight:500;color:var(--sub)}
+.nav-item:hover{background:rgba(0,200,232,.05);color:var(--txt)}
+.nav-item.active{background:rgba(0,200,232,.08);border-left-color:var(--accent);color:var(--accent)}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+.badge-count{margin-left:auto;background:var(--red);color:#fff;border-radius:20px;padding:1px 7px;font-size:10px;font-weight:700}
+.main{flex:1;padding:28px 32px;overflow-y:auto;max-height:calc(100vh - 60px)}
+.panel{display:none}.panel.active{display:block}
+
+/* ── COMPONENTS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;margin-bottom:12px}
+.card-sm{background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:12px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px}
+.stat-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-bottom:4px}
+.stat-lbl{font-size:12px;color:var(--sub)}
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-hdr h2{font-size:18px;font-weight:700}
+.form-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-xl);padding:28px;max-width:620px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f-group{margin-bottom:14px}
+.f-label{font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;display:block}
+.f-input{width:100%;background:var(--mid);border:1.5px solid var(--border);border-radius:var(--r-md);padding:10px 13px;color:var(--txt);font-size:14px;outline:none;transition:border-color .2s}
+.f-input:focus{border-color:var(--accent)}
+.f-textarea{resize:vertical;min-height:85px}
+.f-select{appearance:none}
+.btn-save{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:var(--r-md);color:#001820;font-size:14px;font-weight:700;padding:11px 22px}
+.btn-save:hover{opacity:.88}
+.btn-outline{background:transparent;border:1.5px solid var(--border);border-radius:var(--r-md);color:var(--sub);font-size:14px;padding:10px 18px}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:rgba(239,69,101,.1);border:1px solid rgba(239,69,101,.3);border-radius:var(--r-md);color:var(--red);font-size:13px;padding:8px 14px}
+.btn-success{background:rgba(6,214,160,.1);border:1px solid rgba(6,214,160,.3);border-radius:var(--r-md);color:var(--green);font-size:13px;padding:8px 14px}
+.btn-warm{background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.3);border-radius:var(--r-md);color:var(--warm);font-size:13px;padding:8px 14px}
+.table-wrap{overflow-x:auto;border-radius:var(--r-lg);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+th{background:var(--mid);padding:10px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+td{padding:12px 16px;font-size:13px;border-top:1px solid var(--border);vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.02)}
+.pipeline-wrap{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
+.pipeline-col{min-width:130px}
+.pipeline-hdr{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--sub);padding:6px 10px;background:var(--mid);border-radius:var(--r-sm);margin-bottom:8px;text-align:center}
+.pipeline-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:10px;margin-bottom:8px;cursor:pointer;transition:all .2s}
+.pipeline-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.pipeline-card .pc-co{font-size:12px;font-weight:600;margin-bottom:3px}
+.pipeline-card .pc-meta{font-size:11px;color:var(--sub)}
+.pipeline-card .pc-idle{font-size:10px;margin-top:5px}
+.alert{border-radius:var(--r-md);padding:12px 16px;font-size:13px;margin-bottom:10px;display:flex;align-items:flex-start;gap:10px}
+.alert-warn{background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.25);color:var(--warm)}
+.alert-err{background:rgba(239,69,101,.08);border:1px solid rgba(239,69,101,.25);color:var(--red)}
+.alert-ok{background:rgba(6,214,160,.08);border:1px solid rgba(6,214,160,.25);color:var(--green)}
+.alert-info{background:rgba(0,200,232,.08);border:1px solid rgba(0,200,232,.25);color:var(--accent)}
+.progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s}
+.reward-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.reward-icon{font-size:26px;width:48px;height:48px;background:var(--mid);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.welcome-hero{background:linear-gradient(135deg,var(--navy),var(--mid));border:1px solid var(--border);border-radius:var(--r-xl);padding:32px;margin-bottom:20px;position:relative;overflow:hidden}
+.welcome-hero::before{content:'❄';position:absolute;right:-20px;top:-20px;font-size:130px;opacity:.04}
+.welcome-hero h1{font-size:26px;font-weight:800;margin-bottom:8px}
+.welcome-hero h1 span{color:var(--accent)}
+.welcome-hero p{color:var(--sub);font-size:14px;line-height:1.6;max-width:540px}
+.welcome-hero .hero-stats{display:flex;gap:22px;margin-top:18px}
+.welcome-hero .hs-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--accent)}
+.welcome-hero .hs-lbl{font-size:12px;color:var(--sub)}
+.divider{height:1px;background:var(--border);margin:18px 0}
+.empty-state{text-align:center;padding:40px 20px;color:var(--hint)}
+.empty-state .em-icon{font-size:36px;margin-bottom:10px}
+.empty-state p{font-size:14px}
+.log-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:12px}
+.log-row:last-child{border:none}
+.log-action{font-family:monospace;font-size:11px;font-weight:700;min-width:60px;color:var(--accent)}
+.log-table{color:var(--warm);min-width:130px}
+.log-rec{color:var(--sub);flex:1}
+.log-ts{color:var(--hint);min-width:70px;text-align:right}
+#toast-container{position:fixed;top:70px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--navy);border:1px solid var(--border);border-radius:var(--r-md);padding:11px 16px;font-size:13px;font-weight:500;min-width:250px;box-shadow:var(--shadow);animation:slideIn .3s ease;display:flex;align-items:center;gap:8px}
+.toast.ok{border-color:rgba(6,214,160,.4);color:var(--green)}
+.toast.err{border-color:rgba(239,69,101,.4);color:var(--red)}
+.toast.warn{border-color:rgba(255,209,102,.4);color:var(--warm)}
+.toast.info{border-color:rgba(0,200,232,.4);color:var(--accent)}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--navy);border:1px solid var(--border);border-radius:var(--r-xl);padding:28px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.6);position:relative}
+.modal h3{font-size:20px;font-weight:700;margin-bottom:6px}
+.modal .sub{color:var(--sub);font-size:13px;margin-bottom:18px}
+.modal-close{position:absolute;top:18px;right:18px;background:none;border:none;color:var(--sub);font-size:20px;cursor:pointer}
+@media(max-width:768px){.sidebar{display:none}.main{padding:16px}.form-row{grid-template-columns:1fr}.stat-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<!-- SETUP BANNER -->
+<div id="setup-banner" style="display:none">
+  ⚠ Connect your Supabase database to enable persistent storage
+  <button onclick="showScreen('config')">Setup Database →</button>
+  <button onclick="document.getElementById('setup-banner').style.display='none'" style="background:transparent;color:#1a0a00;border:1px solid #1a0a00">Use Demo Mode</button>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-craft">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-craft')">✕</button>
+    <h3>Craft Lead from Submission</h3>
+    <p class="sub">Review the field report and create a sales-ready lead</p>
+    <div id="craft-preview" style="background:var(--mid);border-radius:var(--r-md);padding:14px;margin-bottom:14px;font-size:13px;color:var(--sub);line-height:1.7"></div>
+    <div class="f-group">
+      <label class="f-label">Lead Summary for Sales Team *</label>
+      <textarea class="f-input f-textarea" id="craft-summary" placeholder="Concise briefing — opportunity, product fit, estimated deal size..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="f-group">
+        <label class="f-label">Opportunity Level</label>
+        <select class="f-input f-select" id="craft-opp"><option>High</option><option>Medium</option><option>Low</option></select>
+      </div>
+      <div class="f-group">
+        <label class="f-label">Assign to Sales Rep *</label>
+        <select class="f-input f-select" id="craft-assign"><option value="">— Select Rep —</option></select>
+      </div>
+    </div>
+    <button class="btn-save" onclick="confirmCraftLead()">Create Lead & Save to Supabase →</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-member">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-add-member')">✕</button>
+    <h3>Add Team Member</h3>
+    <p class="sub">Saved to Supabase. Member receives OTP invite on mobile.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+      <div onclick="setMemberRole('warrior')" id="role-w-btn" class="role-btn sel">
+        <span class="icon">★</span><div class="rl">Field Warrior</div><div class="rd">Captures use cases</div>
+      </div>
+      <div onclick="setMemberRole('sales')" id="role-s-btn" class="role-btn">
+        <span class="icon">▲</span><div class="rl">Sales Rep</div><div class="rd">Tracks leads</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="f-group"><label class="f-label">Full Name *</label><input class="f-input" id="mem-name" placeholder="e.g. Suresh Kumar"/></div>
+      <div class="f-group"><label class="f-label">Zone *</label><select class="f-input f-select" id="mem-zone"><option>North</option><option>South</option><option>East</option><option>West</option><option>Central</option><option>Northeast</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="f-group"><label class="f-label">Mobile *</label><input class="f-input" id="mem-phone" placeholder="10-digit" type="tel"/></div>
+      <div class="f-group"><label class="f-label">Email</label><input class="f-input" id="mem-email" placeholder="email@company.com" type="email"/></div>
+    </div>
+    <button class="btn-save" onclick="confirmAddMember()">Save to Supabase →</button>
+  </div>
+</div>
+
+<!-- ── CONFIG SCREEN ── -->
+<div class="screen" id="screen-config" style="flex-direction:column;align-items:center;padding:40px 20px">
+  <div style="max-width:600px;width:100%">
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-size:44px;margin-bottom:10px">❄</div>
+      <h1 style="font-size:28px;font-weight:800">Cold Sathii Database Setup</h1>
+      <p style="color:var(--sub);margin-top:6px">Connect Supabase for persistent data storage (Free)</p>
+    </div>
+    <div class="config-card">
+      <h2>Step 1 — Create Supabase Project</h2>
+      <div class="step-block">
+        1. Go to <strong>supabase.com</strong> → Sign up free<br/>
+        2. Click <strong>"New Project"</strong> → Name it <code>cold-sathii</code><br/>
+        3. Choose a region close to India (e.g. Singapore)<br/>
+        4. Wait ~2 minutes for project to be ready
+      </div>
+
+      <h2 style="margin-top:20px">Step 2 — Run SQL Schema</h2>
+      <div class="step-block">Go to <strong>SQL Editor</strong> in your Supabase project and paste & run:</div>
+      <div class="sql-block">CREATE TABLE warriors (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name text, zone text, phone text, email text,
+  avatar text, pts int DEFAULT 0, coins int DEFAULT 0,
+  active bool DEFAULT true, joined_at date DEFAULT now()
+);
+CREATE TABLE sales_team (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name text, zone text, phone text, email text,
+  avatar text, active bool DEFAULT true, joined_at date DEFAULT now()
+);
+CREATE TABLE submissions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  warrior_id uuid, warrior_name text, company text,
+  industry text, type text, use_case text, practice text,
+  location text, status text DEFAULT 'pending',
+  has_image bool DEFAULT false, created_at date DEFAULT now()
+);
+CREATE TABLE leads (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  sub_id uuid, company text, industry text, type text,
+  summary text, opportunity text, assigned_to uuid,
+  assigned_name text, stage text DEFAULT 'New Lead',
+  updated_at date DEFAULT now(), created_at date DEFAULT now(),
+  notes text DEFAULT ''
+);
+CREATE TABLE lead_history (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  lead_id uuid, stage text, created_at date DEFAULT now()
+);
+ALTER TABLE warriors ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sales_team ENABLE ROW LEVEL SECURITY;
+ALTER TABLE submissions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE leads ENABLE ROW LEVEL SECURITY;
+ALTER TABLE lead_history ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "allow_all" ON warriors FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "allow_all" ON sales_team FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "allow_all" ON submissions FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "allow_all" ON leads FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "allow_all" ON lead_history FOR ALL USING (true) WITH CHECK (true);</div>
+
+      <h2 style="margin-top:20px">Step 3 — Enter Your Supabase Keys</h2>
+      <div class="step-block">Go to <strong>Project Settings → API</strong> and copy your keys:</div>
+      <div class="f-group">
+        <label class="f-label">Supabase Project URL</label>
+        <input class="f-input" id="cfg-url" placeholder="https://xxxxxxxxxxxx.supabase.co"/>
+      </div>
+      <div class="f-group">
+        <label class="f-label">Supabase Anon / Public Key</label>
+        <input class="f-input" id="cfg-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."/>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <button class="btn-save" onclick="saveConfig()">Connect & Test Database →</button>
+        <button class="btn-outline" onclick="useDemoMode()">Use Demo Mode (No DB)</button>
+      </div>
+      <div id="cfg-status" style="margin-top:12px;font-size:13px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── LOGIN SCREEN ── -->
+<div class="screen" id="screen-login">
+  <div class="login-wrap">
+    <div class="login-logo">
+      <span class="snowflake">❄</span>
+      <h1>Cold <span>Sathii</span></h1>
+      <p>Cold Chain Intelligence · Powered by Supabase + Netlify</p>
+    </div>
+    <div class="login-card">
+      <h2 style="font-size:20px;font-weight:700;margin-bottom:5px">Sign In</h2>
+      <p style="color:var(--sub);font-size:13px;margin-bottom:22px">Select your role and enter mobile number</p>
+      <div id="login-step1">
+        <div class="role-grid">
+          <div class="role-btn sel" id="role-warrior" onclick="selectRole('warrior')"><span class="icon">⬡</span><div class="rl">Field Warrior</div><div class="rd">Capture & earn</div></div>
+          <div class="role-btn" id="role-admin" onclick="selectRole('admin')"><span class="icon">◆</span><div class="rl">Admin</div><div class="rd">Manage & craft</div></div>
+          <div class="role-btn" id="role-sales" onclick="selectRole('sales')"><span class="icon">▲</span><div class="rl">Sales</div><div class="rd">Track leads</div></div>
+        </div>
+        <div class="form-group">
+          <label>Mobile Number</label>
+          <input type="tel" id="login-phone" placeholder="Enter 10-digit mobile number" maxlength="10"/>
+        </div>
+        <button class="btn-primary" onclick="sendOTP()">Send OTP →</button>
+      </div>
+      <div id="login-step2" style="display:none">
+        <div class="alert alert-info" style="margin-bottom:18px"><span>📱</span><span>OTP sent to <strong id="otp-phone-disp"></strong> — Demo OTP: <strong>1234</strong></span></div>
+        <div class="form-group">
+          <label>Enter OTP</label>
+          <div class="otp-row">
+            <input type="text" maxlength="1" class="otp-digit" oninput="otpNext(this,0)"/>
+            <input type="text" maxlength="1" class="otp-digit" oninput="otpNext(this,1)"/>
+            <input type="text" maxlength="1" class="otp-digit" oninput="otpNext(this,2)"/>
+            <input type="text" maxlength="1" class="otp-digit" oninput="otpNext(this,3)"/>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="verifyOTP()">Verify & Sign In →</button>
+        <p class="otp-hint">Didn't get it? <span onclick="sendOTP()">Resend</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── APP SCREEN ── -->
+<div class="screen" id="screen-app">
+  <div class="topbar">
+    <div class="topbar-logo">❄ Cold <span>Sathii</span></div>
+    <div class="topbar-meta">
+      <div class="db-badge ok" id="db-badge">⬤ Supabase Live</div>
+      <div id="topbar-chips" style="display:flex;gap:6px"></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar" id="topbar-avatar">--</div>
+        <div><div class="topbar-name" id="topbar-name">User</div><div class="topbar-role" id="topbar-role">Role</div></div>
+      </div>
+      <button class="logout-btn" onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+  <div class="app-body">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main" id="main-content">
+
+      <!-- WARRIOR PANELS -->
+      <div class="panel" id="panel-w-home">
+        <div class="welcome-hero">
+          <h1>Hello, <span id="w-hero-name">Warrior</span> 👋</h1>
+          <p>You are the eyes of the sales team. Capture active & passive cold chain systems across your territory. Every report is saved directly to Supabase cloud.</p>
+          <div class="hero-stats">
+            <div class="hs"><div class="hs-val" id="w-hero-pts">0</div><div class="hs-lbl">Points</div></div>
+            <div class="hs"><div class="hs-val" id="w-hero-coins">0</div><div class="hs-lbl">Coins</div></div>
+            <div class="hs"><div class="hs-val" id="w-hero-subs">0</div><div class="hs-lbl">Reports</div></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+          <div class="card" style="cursor:pointer;border-color:rgba(6,214,160,.3)" onclick="showPanel('w-report')"><div style="font-size:26px;margin-bottom:8px">📸</div><div style="font-weight:700;font-size:15px;margin-bottom:4px">Report Use Case</div><div style="font-size:13px;color:var(--sub)">Capture cold chain + earn +5 Points</div></div>
+          <div class="card" style="cursor:pointer;border-color:rgba(0,200,232,.3)" onclick="showPanel('w-submissions')"><div style="font-size:26px;margin-bottom:8px">📋</div><div style="font-weight:700;font-size:15px;margin-bottom:4px">My Reports</div><div style="font-size:13px;color:var(--sub)">View all your submissions</div></div>
+        </div>
+        <div class="section-hdr"><h2>What to Capture</h2></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="card-sm"><div style="color:var(--accent);font-size:12px;font-weight:700;margin-bottom:5px">❄ PASSIVE SYSTEMS</div><div style="font-size:12px;color:var(--sub);line-height:1.6">PCM panels, insulated boxes, dry ice, gel packs, foam packaging</div></div>
+          <div class="card-sm"><div style="color:var(--warm);font-size:12px;font-weight:700;margin-bottom:5px">⚡ ACTIVE SYSTEMS</div><div style="font-size:12px;color:var(--sub);line-height:1.6">Refrigerated vans, cold rooms, walk-in freezers, reefer containers</div></div>
+          <div class="card-sm"><div style="color:var(--purple);font-size:12px;font-weight:700;margin-bottom:5px">◆ INDUSTRY PRACTICES</div><div style="font-size:12px;color:var(--sub);line-height:1.6">How companies manage cold chain today — challenges & gaps</div></div>
+          <div class="card-sm"><div style="color:var(--green);font-size:12px;font-weight:700;margin-bottom:5px">★ OPPORTUNITY SIGNALS</div><div style="font-size:12px;color:var(--sub);line-height:1.6">No monitoring, poor insulation, manual ice — all sales chances</div></div>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-w-report">
+        <div class="section-hdr"><h2>Report Cold Chain Use Case</h2><span class="chip chip-green">⬤ Saves to Supabase</span></div>
+        <div class="alert alert-info"><span>💡</span><span>Your report becomes market intelligence. Admin reviews and converts high-value observations into sales leads.</span></div>
+        <div class="form-card">
+          <div class="form-row">
+            <div class="f-group"><label class="f-label">Company / Business *</label><input class="f-input" id="rep-company" placeholder="e.g. Apollo Pharmacy..."/></div>
+            <div class="f-group"><label class="f-label">Location</label><input class="f-input" id="rep-location" placeholder="Area, City"/></div>
+          </div>
+          <div class="form-row">
+            <div class="f-group"><label class="f-label">Industry</label><select class="f-input f-select" id="rep-industry"><option>Pharma / Vaccine</option><option>QSR / Food Chain</option><option>E-commerce / FMCG</option><option>Hospital / Healthcare</option><option>Dairy / Perishables</option><option>Biotech / Research</option><option>Logistics / 3PL</option><option>Agriculture / Floriculture</option></select></div>
+            <div class="f-group"><label class="f-label">Cold Chain System Type</label><select class="f-input f-select" id="rep-type"><option>Passive — PCM / Insulated Box</option><option>Passive — Dry Ice</option><option>Passive — Gel Packs</option><option>Active — Refrigerated Van</option><option>Active — Cold Room / Walk-in</option><option>Active — Reefer Container</option><option>Cryogenic (-80°C)</option><option>Controlled Room Temp</option></select></div>
+          </div>
+          <div class="f-group"><label class="f-label">Use Case Description * (What did you observe?)</label><textarea class="f-input f-textarea" id="rep-usecase" placeholder="Equipment, temperature range, what challenges..."></textarea></div>
+          <div class="f-group"><label class="f-label">Current Practices (How are they doing it today?)</label><textarea class="f-input f-textarea" id="rep-practice" style="min-height:70px" placeholder="Manual ice boxes? No temperature monitoring?..."></textarea></div>
+          <div class="f-group"><label class="f-label">Attach Photo</label><div style="background:var(--mid);border:2px dashed var(--border);border-radius:var(--r-md);padding:20px;text-align:center;cursor:pointer;color:var(--sub);font-size:13px" onclick="toast('Photo will upload to Supabase Storage','info')">📷 Click to attach photo · Stored in Supabase Storage</div></div>
+          <div class="alert alert-ok" style="margin-bottom:14px"><span>★</span><span>Submit to earn <strong>+5 Points</strong> and <strong>+5 Coins</strong> — saved to cloud instantly</span></div>
+          <div style="display:flex;gap:10px"><button class="btn-save" onclick="submitReport()">Submit to Cloud →</button><button class="btn-outline" onclick="showPanel('w-home')">Cancel</button></div>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-w-submissions">
+        <div class="section-hdr"><h2>My Reports</h2><button class="btn-save" style="font-size:13px;padding:9px 18px" onclick="showPanel('w-report')">+ New</button></div>
+        <div id="w-subs-list"><div class="empty-state"><div class="em-icon">⏳</div><p>Loading from Supabase...</p></div></div>
+      </div>
+
+      <div class="panel" id="panel-w-rewards">
+        <div class="section-hdr"><h2>Rewards & Leaderboard</h2></div>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-val" style="color:var(--warm)" id="rw-pts">0</div><div class="stat-lbl">★ Points (+5/report)</div></div>
+          <div class="stat-card"><div class="stat-val" style="color:var(--accent)" id="rw-coins">0</div><div class="stat-lbl">◈ Coins (+50/conversion)</div></div>
+        </div>
+        <div class="section-hdr"><h2>Redeem Vouchers</h2></div>
+        <div id="rewards-list"></div>
+        <div class="divider"></div>
+        <div class="section-hdr"><h2>Team Leaderboard</h2><span class="chip chip-green">⬤ Live from Supabase</span></div>
+        <div id="leaderboard-list"><div class="empty-state"><div class="em-icon">⏳</div><p>Loading...</p></div></div>
+      </div>
+
+      <!-- ADMIN PANELS -->
+      <div class="panel" id="panel-a-dashboard">
+        <div class="section-hdr"><h2>Admin Dashboard</h2><span class="chip chip-green" id="a-db-chip">⬤ Supabase Live</span></div>
+        <div class="stat-grid" id="a-stats"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div><div class="section-hdr"><h2>Pending Review</h2></div><div id="a-pending"></div></div>
+          <div><div class="section-hdr"><h2>7-Day Alerts</h2></div><div id="a-alerts"></div></div>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-a-inbox">
+        <div class="section-hdr"><h2>Submissions Inbox</h2><span id="a-inbox-chip" class="chip chip-warm"></span></div>
+        <div id="a-inbox-list"><div class="empty-state"><div class="em-icon">⏳</div><p>Loading from Supabase...</p></div></div>
+      </div>
+
+      <div class="panel" id="panel-a-leads">
+        <div class="section-hdr"><h2>All Leads</h2><span class="chip chip-green">⬤ Supabase RDS</span></div>
+        <div id="a-leads-list"></div>
+      </div>
+
+      <div class="panel" id="panel-a-team">
+        <div class="section-hdr"><h2>Team Management</h2><button class="btn-save" style="font-size:13px;padding:9px 18px" onclick="openAddMember()">+ Add Member</button></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <div><div class="section-hdr" style="margin-bottom:10px"><h2 style="font-size:16px">Field Warriors</h2><span class="chip chip-warm" id="w-count-chip"></span></div><div id="warriors-list"></div></div>
+          <div><div class="section-hdr" style="margin-bottom:10px"><h2 style="font-size:16px">Sales Team</h2><span class="chip chip-green" id="s-count-chip"></span></div><div id="sales-list"></div></div>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-a-projections">
+        <div class="section-hdr"><h2>Projections & Insights</h2><span class="chip chip-green">⬤ Live Supabase Data</span></div>
+        <div class="stat-grid" id="proj-stats"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <div><h3 style="font-size:15px;margin-bottom:12px">Reports by Industry</h3><div id="proj-industry"></div></div>
+          <div><h3 style="font-size:15px;margin-bottom:12px">System Types</h3><div id="proj-types"></div></div>
+        </div>
+        <div class="divider"></div>
+        <h3 style="font-size:15px;margin-bottom:12px">Pipeline Funnel</h3>
+        <div id="proj-pipeline"></div>
+      </div>
+
+      <div class="panel" id="panel-a-supabase">
+        <div class="section-hdr"><h2>Supabase Database Log</h2><div class="db-badge ok" id="supa-live-badge">⬤ Connected</div></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px">
+          <div class="card-sm"><div style="color:var(--green);font-weight:700;font-size:12px;margin-bottom:5px">⬤ PostgreSQL</div><div style="font-size:12px;color:var(--sub)">warriors, sales_team, submissions, leads, lead_history tables</div></div>
+          <div class="card-sm"><div style="color:var(--accent);font-weight:700;font-size:12px;margin-bottom:5px">⬤ Supabase Storage</div><div style="font-size:12px;color:var(--sub)">Warrior photos stored in cold-sathii-media bucket</div></div>
+          <div class="card-sm"><div style="color:var(--warm);font-weight:700;font-size:12px;margin-bottom:5px">⬤ Row Level Security</div><div style="font-size:12px;color:var(--sub)">RLS policies active. Anon key for read/write.</div></div>
+          <div class="card-sm"><div style="color:var(--green);font-weight:700;font-size:12px;margin-bottom:5px">⬤ Netlify Deploy</div><div style="font-size:12px;color:var(--sub)">Static HTML → Netlify CDN. No server needed.</div></div>
+          <div class="card-sm"><div style="color:var(--accent);font-weight:700;font-size:12px;margin-bottom:5px">⬤ Real-time Sync</div><div style="font-size:12px;color:var(--sub)">Supabase Realtime for live dashboard updates</div></div>
+          <div class="card-sm"><div style="color:var(--warm);font-weight:700;font-size:12px;margin-bottom:5px">⬤ Free Tier</div><div style="font-size:12px;color:var(--sub)">500MB DB, 1GB storage, 50K monthly requests</div></div>
+        </div>
+        <div class="section-hdr"><h2>Live Query Log</h2></div>
+        <div class="card" style="padding:0;overflow:hidden"><div id="supa-log"><div class="empty-state" style="padding:28px"><div class="em-icon">⬤</div><p>Perform actions to see Supabase queries</p></div></div></div>
+      </div>
+
+      <!-- SALES PANELS -->
+      <div class="panel" id="panel-s-home">
+        <div class="welcome-hero">
+          <h1>My <span>Lead Board</span></h1>
+          <p>Review admin-assigned leads, update pipeline stages, and log interaction notes. Leads inactive for 7+ days will be auto-transferred.</p>
+        </div>
+        <div class="stat-grid" id="s-stats"></div>
+        <div class="section-hdr"><h2>Action Required</h2></div>
+        <div id="s-alerts"></div>
+        <div class="section-hdr"><h2>Recent Leads</h2><button class="btn-outline" style="font-size:13px;padding:8px 14px" onclick="showPanel('s-leads')">View All →</button></div>
+        <div id="s-recent"></div>
+      </div>
+
+      <div class="panel" id="panel-s-leads">
+        <div class="section-hdr"><h2>My Leads</h2><span class="chip chip-acc" id="s-lead-chip"></span></div>
+        <div id="s-leads-list"></div>
+      </div>
+
+      <div class="panel" id="panel-s-pipeline">
+        <div class="section-hdr"><h2>Pipeline Board</h2><span class="chip chip-gray">Kanban</span></div>
+        <div class="pipeline-wrap" id="s-pipeline"></div>
+      </div>
+
+      <div class="panel" id="panel-s-detail">
+        <div style="margin-bottom:14px"><button class="btn-outline" style="font-size:13px;padding:8px 14px" onclick="showPanel('s-leads')">‹ Back</button></div>
+        <div id="s-detail-content"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// SUPABASE CONFIG
+// ═══════════════════════════════════════════════════════
+let supabase = null;
+let DEMO_MODE = false;
+const PIPELINE = ["New Lead","Contacted","Meeting Scheduled","Proposal Sent","Negotiation","Won","Lost"];
+const REWARDS = [
+  {label:"Amazon Voucher ₹500",coins:100,icon:"🛍️"},
+  {label:"Fuel Card ₹300",coins:75,icon:"⛽"},
+  {label:"Mobile Recharge ₹199",coins:50,icon:"📱"},
+  {label:"Flipkart Gift Card ₹1000",coins:200,icon:"🎁"},
+];
+// DEMO SEED DATA (used when Supabase not configured)
+let demoData = {
+  warriors:[
+    {id:"w1",name:"Amit Sharma",zone:"North",phone:"9810012345",email:"amit@cs.in",avatar:"AS",pts:420,coins:310,active:true,joined_at:"2025-01-10"},
+    {id:"w2",name:"Priya Nair",zone:"South",phone:"9880023456",email:"priya@cs.in",avatar:"PN",pts:380,coins:170,active:true,joined_at:"2025-01-15"},
+    {id:"w3",name:"Ravi Kumar",zone:"East",phone:"9830034567",email:"ravi@cs.in",avatar:"RK",pts:290,coins:220,active:true,joined_at:"2025-02-01"},
+  ],
+  salesTeam:[
+    {id:"s1",name:"Neha Singh",zone:"North",phone:"9910045678",email:"neha@cs.in",avatar:"NS",active:true,joined_at:"2025-01-05"},
+    {id:"s2",name:"Vikram Joshi",zone:"South",phone:"9820056789",email:"vikram@cs.in",avatar:"VJ",active:true,joined_at:"2025-01-08"},
+  ],
+  submissions:[
+    {id:"sub1",warrior_id:"w1",warrior_name:"Amit Sharma",company:"Apollo Pharmacy Chain",industry:"Pharma / Vaccine",type:"Passive — PCM / Insulated Box",use_case:"Using foam boxes with ice gel packs for last-mile vaccine delivery. No temperature logger.",practice:"Manual cold chain. Delivery boy carries 8-10 vaccines in foam boxes.",location:"Delhi",status:"pending",has_image:true,created_at:"2026-03-13"},
+    {id:"sub2",warrior_id:"w2",warrior_name:"Priya Nair",company:"FreshMenu Cloud Kitchen",industry:"QSR / Food Chain",type:"Active — Refrigerated Van",use_case:"Fleet of 12 refrigerated vans for meal delivery at 2-8°C. Last-mile gap.",practice:"Third-party logistics with basic vans. No real-time temp tracking.",location:"Bengaluru",status:"converted",has_image:true,created_at:"2026-03-12"},
+  ],
+  leads:[
+    {id:"l1",sub_id:"sub2",company:"FreshMenu Cloud Kitchen",industry:"QSR / Food Chain",type:"Active — Refrigerated Van",summary:"12-van fleet needs last-mile cold chain upgrade. Opportunity: data loggers + insulated bags. Budget ~₹8L.",opportunity:"High",assigned_to:"s1",assigned_name:"Neha Singh",stage:"Meeting Scheduled",updated_at:"2026-03-12",created_at:"2026-03-11",notes:"Customer interested in IoT solution."},
+  ],
+  history:[
+    {id:"h1",lead_id:"l1",stage:"New Lead",created_at:"2026-03-11"},
+    {id:"h2",lead_id:"l1",stage:"Contacted",created_at:"2026-03-12"},
+    {id:"h3",lead_id:"l1",stage:"Meeting Scheduled",created_at:"2026-03-12"},
+  ],
+};
+
+let state = {role:null,user:null,selectedSubId:null,selectedLeadId:null,newMemberRole:'warrior',supaLog:[]};
+let idCtr = 300;
+const uid = () => `demo-${++idCtr}`;
+const today = () => new Date().toISOString().slice(0,10);
+const daysSince = d => Math.max(0,Math.floor((Date.now()-new Date(d))/86400000));
+
+// ── SUPABASE INIT ──────────────────────────────────────
+function initSupabase(url, key) {
+  try {
+    supabase = window.supabase.createClient(url, key);
+    return true;
+  } catch(e) { return false; }
+}
+
+async function saveConfig() {
+  const url = document.getElementById('cfg-url').value.trim();
+  const key = document.getElementById('cfg-key').value.trim();
+  if(!url || !key) { document.getElementById('cfg-status').innerHTML='<span style="color:var(--red)">Please enter both URL and key</span>'; return; }
+  document.getElementById('cfg-status').innerHTML='<span style="color:var(--warm)">Testing connection...</span>';
+  if(!initSupabase(url, key)) { document.getElementById('cfg-status').innerHTML='<span style="color:var(--red)">Invalid credentials</span>'; return; }
+  try {
+    const {error} = await supabase.from('warriors').select('id').limit(1);
+    if(error) throw error;
+    localStorage.setItem('cs_supa_url', url);
+    localStorage.setItem('cs_supa_key', key);
+    document.getElementById('cfg-status').innerHTML='<span style="color:var(--green)">✓ Connected! Redirecting...</span>';
+    setTimeout(()=>showScreen('login'), 800);
+  } catch(e) {
+    document.getElementById('cfg-status').innerHTML=`<span style="color:var(--red)">Connection failed: ${e.message}. Check your SQL schema was run.</span>`;
+  }
+}
+
+function useDemoMode() {
+  DEMO_MODE = true;
+  document.getElementById('setup-banner').style.display='none';
+  showScreen('login');
+}
+
+function autoLoadConfig() {
+  const url = localStorage.getItem('cs_supa_url');
+  const key = localStorage.getItem('cs_supa_key');
+  if(url && key) { initSupabase(url, key); showScreen('login'); }
+  else { showScreen('config'); }
+}
+
+// ── DB HELPERS ─────────────────────────────────────────
+async function dbSelect(table, query={}) {
+  if(DEMO_MODE) return demoData[tableMap(table)] || [];
+  try {
+    let q = supabase.from(table).select('*');
+    if(query.eq) Object.entries(query.eq).forEach(([k,v])=>q=q.eq(k,v));
+    if(query.order) q = q.order(query.order, {ascending:false});
+    const {data,error} = await q;
+    if(error) throw error;
+    logSupa('SELECT', table, data?.length+' rows');
+    return data || [];
+  } catch(e) { toast('DB error: '+e.message,'err'); return []; }
+}
+
+async function dbInsert(table, row) {
+  if(DEMO_MODE) {
+    const t = tableMap(table);
+    if(demoData[t]) { demoData[t].unshift({...row, id:uid()}); }
+    return row;
+  }
+  try {
+    const {data,error} = await supabase.from(table).insert([row]).select().single();
+    if(error) throw error;
+    logSupa('INSERT', table, row.company||row.name||data?.id);
+    return data;
+  } catch(e) { toast('Save failed: '+e.message,'err'); return null; }
+}
+
+async function dbUpdate(table, id, updates) {
+  if(DEMO_MODE) {
+    const t = tableMap(table);
+    if(demoData[t]) demoData[t] = demoData[t].map(r=>r.id===id?{...r,...updates}:r);
+    return updates;
+  }
+  try {
+    const {data,error} = await supabase.from(table).update(updates).eq('id',id).select().single();
+    if(error) throw error;
+    logSupa('UPDATE', table, id);
+    return data;
+  } catch(e) { toast('Update failed: '+e.message,'err'); return null; }
+}
+
+function tableMap(t) {
+  return {warriors:'warriors',sales_team:'salesTeam',submissions:'submissions',leads:'leads',lead_history:'history'}[t]||t;
+}
+
+function logSupa(action, table, rec) {
+  const e = {action, table, rec:String(rec||''), ts:new Date().toLocaleTimeString()};
+  state.supaLog.unshift(e);
+  if(state.supaLog.length>30) state.supaLog.pop();
+  const badge = document.getElementById('db-badge');
+  if(badge) {badge.className='db-badge sync';badge.textContent='↻ Syncing…';setTimeout(()=>{badge.className='db-badge ok';badge.textContent='⬤ Supabase Live';},600);}
+  renderSupaLog();
+}
+
+// ── TOAST ──────────────────────────────────────────────
+function toast(msg, type='ok') {
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`<span>${{ok:'✓',err:'✕',warn:'⚠',info:'ℹ'}[type]||'•'}</span><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>el.remove(),3500);
+}
+
+// ── SCREENS ────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+}
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+
+// ── AUTH ───────────────────────────────────────────────
+let selectedRole='warrior', loginPhone='';
+function selectRole(r){
+  selectedRole=r;
+  ['warrior','admin','sales'].forEach(x=>document.getElementById('role-'+x)?.classList.toggle('sel',x===r));
+}
+function sendOTP(){
+  const ph=document.getElementById('login-phone').value.trim();
+  if(ph.length<10){toast('Enter valid 10-digit mobile','err');return;}
+  loginPhone=ph;
+  document.getElementById('otp-phone-disp').textContent=ph;
+  document.getElementById('login-step1').style.display='none';
+  document.getElementById('login-step2').style.display='block';
+  document.querySelectorAll('.otp-digit')[0].focus();
+  toast('OTP sent! Demo OTP: 1234','info');
+}
+function otpNext(el,idx){const d=document.querySelectorAll('.otp-digit');if(el.value&&idx<3)d[idx+1].focus();if(idx===3&&el.value)verifyOTP();}
+async function verifyOTP(){
+  const otp=[...document.querySelectorAll('.otp-digit')].map(x=>x.value).join('');
+  if(otp!=='1234'){toast('Incorrect OTP. Demo: 1234','err');return;}
+  await initUser();
+}
+
+async function initUser(){
+  let user = null;
+  if(selectedRole==='admin') user={id:'admin1',name:'Admin',avatar:'AD',zone:'Pan-India',role:'admin'};
+  else if(selectedRole==='warrior'){
+    const ws=await dbSelect('warriors');
+    user = ws[1]||ws[0];
+    if(user) user.role='warrior';
+  } else {
+    const ss=await dbSelect('sales_team');
+    user=ss[0];
+    if(user) user.role='sales';
+  }
+  if(!user){toast('No '+selectedRole+' found. Ask admin to add you.','err');return;}
+  state.role=selectedRole; state.user=user;
+  document.getElementById('topbar-avatar').textContent=user.avatar||user.name?.slice(0,2).toUpperCase();
+  document.getElementById('topbar-name').textContent=user.name;
+  document.getElementById('topbar-role').textContent=selectedRole==='warrior'?'Field Warrior':selectedRole==='admin'?'Administrator':'Sales Rep';
+  showScreen('app');
+  buildSidebar();
+  if(selectedRole==='warrior') initWarrior();
+  else if(selectedRole==='admin') initAdmin();
+  else initSales();
+}
+
+function logout(){
+  state.role=null;state.user=null;
+  showScreen('login');
+  document.getElementById('login-step1').style.display='block';
+  document.getElementById('login-step2').style.display='none';
+  document.getElementById('login-phone').value='';
+  document.querySelectorAll('.otp-digit').forEach(x=>x.value='');
+}
+
+// ── SIDEBAR ─────────────────────────────────────────────
+const navCfg={
+  warrior:[{s:'Main',items:[{id:'w-home',ic:'⌂',lbl:'Home'},{id:'w-report',ic:'📸',lbl:'Report Use Case'},{id:'w-submissions',ic:'≡',lbl:'My Reports'}]},{s:'Rewards',items:[{id:'w-rewards',ic:'★',lbl:'Rewards & Leaderboard'}]}],
+  admin:[{s:'Overview',items:[{id:'a-dashboard',ic:'⌂',lbl:'Dashboard'},{id:'a-inbox',ic:'◉',lbl:'Inbox',badge:true},{id:'a-leads',ic:'▲',lbl:'All Leads'}]},{s:'People',items:[{id:'a-team',ic:'◈',lbl:'Team Management'}]},{s:'Intelligence',items:[{id:'a-projections',ic:'≋',lbl:'Projections'},{id:'a-supabase',ic:'⬤',lbl:'Supabase Log'}]}],
+  sales:[{s:'My Work',items:[{id:'s-home',ic:'⌂',lbl:'Dashboard'},{id:'s-leads',ic:'▲',lbl:'My Leads'},{id:'s-pipeline',ic:'≡',lbl:'Pipeline Board'}]}],
+};
+
+async function buildSidebar(){
+  const sb=document.getElementById('sidebar');
+  const cfg=navCfg[state.role]||[];
+  let pending=0;
+  if(state.role==='admin'){const subs=await dbSelect('submissions');pending=subs.filter(s=>s.status==='pending').length;}
+  sb.innerHTML=cfg.map(g=>`
+    <div class="sidebar-section">${g.s}</div>
+    ${g.items.map(i=>`<div class="nav-item" id="nav-${i.id}" onclick="showPanel('${i.id}')">
+      <span class="nav-icon">${i.ic}</span><span>${i.lbl}</span>
+      ${i.badge&&pending>0?`<span class="badge-count">${pending}</span>`:''}
+    </div>`).join('')}`).join('')+
+    `<div class="nav-item" onclick="logout()" style="margin-top:20px"><span class="nav-icon">↩</span><span>Sign Out</span></div>`;
+}
+
+async function showPanel(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+id)?.classList.add('active');
+  document.getElementById('nav-'+id)?.classList.add('active');
+  const map={'w-home':renderWHome,'w-submissions':renderWSubs,'w-rewards':renderRewards,
+    'a-dashboard':renderADash,'a-inbox':renderInbox,'a-leads':renderALeads,'a-team':renderTeam,
+    'a-projections':renderProjections,'a-supabase':renderSupaLog,
+    's-home':renderSHome,'s-leads':renderSLeads,'s-pipeline':renderPipeline};
+  if(map[id]) await map[id]();
+}
+
+// ═══════════════════════════════════════════════════════
+// WARRIOR
+// ═══════════════════════════════════════════════════════
+async function initWarrior(){
+  const u=await dbSelect('warriors',{eq:{id:state.user.id}});
+  if(u[0]) state.user={...state.user,...u[0]};
+  updateWTopbar();
+  showPanel('w-home');
+}
+
+function updateWTopbar(){
+  const chips=document.getElementById('topbar-chips');
+  chips.innerHTML=`<span class="chip chip-warm">★ ${state.user.pts||0}</span><span class="chip chip-acc">◈ ${state.user.coins||0}</span>`;
+}
+
+async function renderWHome(){
+  const subs=await dbSelect('submissions',{eq:{warrior_id:state.user.id}});
+  document.getElementById('w-hero-name').textContent=state.user.name?.split(' ')[0]||'Warrior';
+  document.getElementById('w-hero-pts').textContent=state.user.pts||0;
+  document.getElementById('w-hero-coins').textContent=state.user.coins||0;
+  document.getElementById('w-hero-subs').textContent=subs.length;
+}
+
+async function submitReport(){
+  const co=document.getElementById('rep-company').value.trim();
+  const uc=document.getElementById('rep-usecase').value.trim();
+  if(!co||!uc){toast('Company and use case required','err');return;}
+  const initials=state.user.name?.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase()||'WR';
+  const row={warrior_id:state.user.id,warrior_name:state.user.name,company:co,
+    industry:document.getElementById('rep-industry').value,type:document.getElementById('rep-type').value,
+    use_case:uc,practice:document.getElementById('rep-practice').value,
+    location:document.getElementById('rep-location').value,status:'pending',has_image:false};
+  const result=await dbInsert('submissions',row);
+  if(!result){return;}
+  const newPts=(state.user.pts||0)+5, newCoins=(state.user.coins||0)+5;
+  await dbUpdate('warriors',state.user.id,{pts:newPts,coins:newCoins});
+  state.user={...state.user,pts:newPts,coins:newCoins};
+  updateWTopbar();
+  ['rep-company','rep-location','rep-usecase','rep-practice'].forEach(id=>document.getElementById(id).value='');
+  await buildSidebar();
+  toast('Submitted to Supabase! +5 Points ✓');
+  showPanel('w-submissions');
+}
+
+async function renderWSubs(){
+  const subs=await dbSelect('submissions',{eq:{warrior_id:state.user.id}});
+  const el=document.getElementById('w-subs-list');
+  if(!subs.length){el.innerHTML=`<div class="empty-state"><div class="em-icon">📋</div><p>No reports yet.</p><br><button class="btn-save" onclick="showPanel('w-report')">+ Report Use Case</button></div>`;return;}
+  el.innerHTML=subs.map(s=>`
+    <div class="card" style="border-left:3px solid ${s.status==='converted'?'var(--green)':'var(--warm)'};border-radius:0 var(--r-lg) var(--r-lg) 0">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+        <div><div style="font-weight:700;font-size:15px">${s.company}</div><div style="font-size:12px;color:var(--sub);margin-top:2px">${s.type} · ${s.industry}</div></div>
+        <span class="chip ${s.status==='converted'?'chip-green':'chip-warm'}">${s.status==='converted'?'Lead Created':'Under Review'}</span>
+      </div>
+      <div style="font-size:13px;color:var(--txt);line-height:1.6;margin-bottom:8px">${s.use_case||''}</div>
+      ${s.practice?`<div class="card-sm" style="padding:10px;font-size:12px;color:var(--sub);margin-bottom:8px">Current practice: ${s.practice}</div>`:''}
+      <div style="font-size:11px;color:var(--hint)">⬤ Supabase · ${s.created_at||''} · ${s.location||''}</div>
+    </div>`).join('');
+}
+
+async function renderRewards(){
+  const ws=await dbSelect('warriors',{eq:{id:state.user.id}});
+  const u=ws[0]||state.user;
+  document.getElementById('rw-pts').textContent=u.pts||0;
+  document.getElementById('rw-coins').textContent=u.coins||0;
+  const myCoins=u.coins||0;
+  document.getElementById('rewards-list').innerHTML=REWARDS.map(r=>`
+    <div class="reward-card">
+      <div class="reward-icon">${r.icon}</div>
+      <div style="flex:1"><div style="font-weight:600;font-size:14px;margin-bottom:2px">${r.label}</div>
+        <div style="font-size:12px;color:var(--accent);margin-bottom:6px">◈ ${r.coins} coins</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${Math.min(100,Math.round(myCoins/r.coins*100))}%"></div></div>
+      </div>
+      <button class="${myCoins>=r.coins?'btn-success':'btn-outline'}" style="white-space:nowrap" onclick="redeemReward('${r.label}',${r.coins})">
+        ${myCoins>=r.coins?'Redeem':'Need '+(r.coins-myCoins)}</button>
+    </div>`).join('');
+
+  const allW=await dbSelect('warriors');
+  document.getElementById('leaderboard-list').innerHTML=[...allW].sort((a,b)=>(b.pts||0)-(a.pts||0)).map((w,i)=>`
+    <div class="card" style="display:flex;align-items:center;gap:12px;padding:13px 16px">
+      <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:${i===0?'var(--warm)':i===1?'var(--accent)':'var(--hint)'};width:26px">${i+1}</div>
+      <div class="avatar">${w.avatar||w.name?.slice(0,2).toUpperCase()}</div>
+      <div style="flex:1"><div style="font-weight:600">${w.name} ${w.id===state.user.id?'<span class="chip chip-acc" style="font-size:10px">You</span>':''}</div><div style="font-size:12px;color:var(--sub)">${w.zone}</div></div>
+      <span class="chip chip-warm">★ ${w.pts||0}</span><span class="chip chip-acc">◈ ${w.coins||0}</span>
+    </div>`).join('');
+}
+
+async function redeemReward(label,coins){
+  const ws=await dbSelect('warriors',{eq:{id:state.user.id}});
+  const u=ws[0]||state.user;
+  if((u.coins||0)<coins){toast('Not enough coins!','err');return;}
+  await dbUpdate('warriors',state.user.id,{coins:(u.coins||0)-coins});
+  state.user.coins=(u.coins||0)-coins;
+  updateWTopbar();
+  toast(label+' redeemed! ✓');
+  renderRewards();
+}
+
+// ═══════════════════════════════════════════════════════
+// ADMIN
+// ═══════════════════════════════════════════════════════
+async function initAdmin(){showPanel('a-dashboard');}
+
+async function renderADash(){
+  const [ws,ss,subs,leads]=await Promise.all([
+    dbSelect('warriors'),dbSelect('sales_team'),dbSelect('submissions'),dbSelect('leads')
+  ]);
+  const pending=subs.filter(s=>s.status==='pending').length;
+  const overdue=leads.filter(l=>daysSince(l.updated_at)>=7).length;
+  document.getElementById('a-stats').innerHTML=[
+    {val:ws.length,lbl:'Field Warriors',col:'var(--warm)'},{val:ss.length,lbl:'Sales Reps',col:'var(--green)'},
+    {val:subs.length,lbl:'Total Reports',col:'var(--accent)'},{val:pending,lbl:'Pending Review',col:'var(--warm)'},
+    {val:leads.length,lbl:'Leads Created',col:'var(--green)'},{val:overdue,lbl:'Overdue Leads',col:'var(--red)'},
+  ].map(s=>`<div class="stat-card"><div class="stat-val" style="color:${s.col}">${s.val}</div><div class="stat-lbl">${s.lbl}</div></div>`).join('');
+
+  const pendSubs=subs.filter(s=>s.status==='pending');
+  document.getElementById('a-pending').innerHTML=!pendSubs.length
+    ?`<div class="card-sm" style="color:var(--hint);font-size:13px;text-align:center;padding:18px">All reviewed ✓</div>`
+    :pendSubs.slice(0,3).map(s=>`
+      <div class="card" style="border-left:3px solid var(--warm);border-radius:0 var(--r-lg) var(--r-lg) 0;margin-bottom:8px">
+        <div style="font-weight:700;margin-bottom:4px">${s.company}</div>
+        <div style="font-size:12px;color:var(--sub);margin-bottom:8px">${s.warrior_name} · ${s.location}</div>
+        <button class="btn-success" style="font-size:12px;padding:7px 14px" onclick="openCraftLead('${s.id}')">Craft Lead →</button>
+      </div>`).join('');
+
+  const alertLeads=leads.filter(l=>daysSince(l.updated_at)>=5);
+  document.getElementById('a-alerts').innerHTML=!alertLeads.length
+    ?`<div class="card-sm" style="color:var(--hint);font-size:13px;text-align:center;padding:18px">All leads active ✓</div>`
+    :alertLeads.map(l=>{const idle=daysSince(l.updated_at);return`
+      <div class="card" style="border-left:3px solid ${idle>=7?'var(--red)':'var(--warm)'};border-radius:0 var(--r-lg) var(--r-lg) 0;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-weight:700">${l.company}</span><span class="chip ${idle>=7?'chip-red':'chip-warm'}">${idle}d</span></div>
+        <div style="font-size:12px;color:var(--sub);margin-bottom:8px">${l.assigned_name} · ${l.stage}</div>
+        <button class="btn-danger" style="font-size:12px;padding:7px 14px" onclick="adminTransfer('${l.id}')">Transfer</button>
+      </div>`;}).join('');
+}
+
+async function renderInbox(){
+  const subs=await dbSelect('submissions');
+  const pending=subs.filter(s=>s.status==='pending').length;
+  document.getElementById('a-inbox-chip').textContent=pending+' pending';
+  document.getElementById('a-inbox-chip').className=`chip ${pending>0?'chip-warm':'chip-green'}`;
+  document.getElementById('a-inbox-list').innerHTML=!subs.length
+    ?`<div class="empty-state"><div class="em-icon">📥</div><p>No submissions yet</p></div>`
+    :subs.map(s=>`
+      <div class="card" style="border-left:3px solid ${s.status==='converted'?'var(--green)':'var(--warm)'};border-radius:0 var(--r-lg) var(--r-lg) 0">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+          <div><div style="font-weight:700;font-size:15px">${s.company}</div><div style="font-size:12px;color:var(--sub);margin-top:2px">${s.warrior_name} · ${s.location} · ${s.created_at}</div></div>
+          <span class="chip ${s.status==='converted'?'chip-green':'chip-warm'}">${s.status==='converted'?'Lead Created':'Pending'}</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          <span class="chip chip-gray">${s.type}</span><span class="chip chip-gray">${s.industry}</span>
+          ${s.has_image?'<span class="chip chip-acc">📷 Photo</span>':''}
+        </div>
+        <div style="font-size:13px;color:var(--txt);line-height:1.6;margin-bottom:8px">${s.use_case||''}</div>
+        ${s.practice?`<div class="card-sm" style="padding:10px;font-size:12px;color:var(--sub);margin-bottom:8px">Current practice: ${s.practice}</div>`:''}
+        <div style="font-size:11px;color:var(--hint);margin-bottom:8px">⬤ Supabase · Record ${s.id?.slice(0,8)||''}...</div>
+        ${s.status==='pending'?`<button class="btn-success" style="font-size:13px;padding:9px 18px" onclick="openCraftLead('${s.id}')">Craft Lead & Assign →</button>`:''}
+      </div>`).join('');
+}
+
+async function openCraftLead(subId){
+  state.selectedSubId=subId;
+  const subs=await dbSelect('submissions');
+  const sub=subs.find(s=>s.id===subId);
+  if(!sub) return;
+  document.getElementById('craft-preview').innerHTML=
+    `<strong style="color:var(--txt)">${sub.company}</strong> — ${sub.type} · ${sub.industry}<br/>${sub.warrior_name} · ${sub.location}<br/><em style="color:var(--hint)">${(sub.use_case||'').slice(0,180)}...</em>`;
+  document.getElementById('craft-summary').value='';
+  const ss=await dbSelect('sales_team');
+  document.getElementById('craft-assign').innerHTML='<option value="">— Select Rep —</option>'+
+    ss.filter(s=>s.active).map(s=>`<option value="${s.id}">${s.name} (${s.zone})</option>`).join('');
+  openModal('modal-craft');
+}
+
+async function confirmCraftLead(){
+  const sum=document.getElementById('craft-summary').value.trim();
+  const ass=document.getElementById('craft-assign').value;
+  if(!sum||!ass){toast('Fill summary and assign','err');return;}
+  const subs=await dbSelect('submissions');
+  const sub=subs.find(s=>s.id===state.selectedSubId);
+  const ss=await dbSelect('sales_team');
+  const rep=ss.find(s=>s.id===ass);
+  if(!sub||!rep) return;
+  const lead=await dbInsert('leads',{sub_id:sub.id,company:sub.company,industry:sub.industry,type:sub.type,
+    summary:sum,opportunity:document.getElementById('craft-opp').value,
+    assigned_to:ass,assigned_name:rep.name,stage:'New Lead',updated_at:today(),notes:''});
+  if(!lead) return;
+  await dbInsert('lead_history',{lead_id:lead.id||uid(),stage:'New Lead'});
+  await dbUpdate('submissions',sub.id,{status:'converted'});
+  closeModal('modal-craft');
+  await buildSidebar();
+  toast(`Lead created → assigned to ${rep.name} ✓`);
+  showPanel('a-inbox');
+}
+
+async function renderALeads(){
+  const leads=await dbSelect('leads');
+  document.getElementById('a-leads-list').innerHTML=!leads.length
+    ?`<div class="empty-state"><div class="em-icon">▲</div><p>No leads yet. Review inbox.</p></div>`
+    :`<div class="table-wrap"><table>
+      <thead><tr><th>Company</th><th>Industry</th><th>Opportunity</th><th>Assigned To</th><th>Stage</th><th>Last Update</th><th>Action</th></tr></thead>
+      <tbody>${leads.map(l=>{const idle=daysSince(l.updated_at);return`<tr>
+        <td><strong>${l.company}</strong></td><td style="color:var(--sub)">${l.industry}</td>
+        <td><span class="chip ${l.opportunity==='High'?'chip-green':l.opportunity==='Medium'?'chip-warm':'chip-gray'}">${l.opportunity}</span></td>
+        <td>${l.assigned_name}</td><td><span class="chip chip-acc">${l.stage}</span></td>
+        <td><span class="chip ${idle>=7?'chip-red':idle>=5?'chip-warm':'chip-gray'}">${idle===0?'Today':idle+'d ago'}</span></td>
+        <td>${idle>=7?`<button class="btn-danger" style="font-size:12px;padding:6px 12px" onclick="adminTransfer('${l.id}')">Transfer</button>`:''}</td>
+      </tr>`;}).join('')}</tbody></table></div>`;
+}
+
+async function adminTransfer(lid){
+  const leads=await dbSelect('leads');
+  const lead=leads.find(l=>l.id===lid);
+  const ss=await dbSelect('sales_team');
+  const other=ss.find(s=>s.id!==lead?.assigned_to&&s.active);
+  if(!other){toast('No other active rep','err');return;}
+  await dbUpdate('leads',lid,{assigned_to:other.id,assigned_name:other.name,updated_at:today()});
+  toast(`Transferred to ${other.name}`,'warn');
+  renderALeads(); renderADash();
+}
+
+let newMemberRole='warrior';
+function setMemberRole(r){
+  newMemberRole=r;
+  document.getElementById('role-w-btn').classList.toggle('sel',r==='warrior');
+  document.getElementById('role-s-btn').classList.toggle('sel',r==='sales');
+}
+function openAddMember(){newMemberRole='warrior';setMemberRole('warrior');openModal('modal-add-member');}
+
+async function confirmAddMember(){
+  const name=document.getElementById('mem-name').value.trim();
+  const phone=document.getElementById('mem-phone').value.trim();
+  if(!name||!phone){toast('Name and phone required','err');return;}
+  const avatar=name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+  const row={name,zone:document.getElementById('mem-zone').value,phone,email:document.getElementById('mem-email').value,avatar,active:true,joined_at:today()};
+  if(newMemberRole==='warrior') row.pts=0,row.coins=0;
+  const table=newMemberRole==='warrior'?'warriors':'sales_team';
+  const result=await dbInsert(table,row);
+  if(!result) return;
+  closeModal('modal-add-member');
+  ['mem-name','mem-phone','mem-email'].forEach(id=>document.getElementById(id).value='');
+  toast(`${name} added as ${newMemberRole==='warrior'?'Field Warrior':'Sales Rep'} ✓`);
+  renderTeam();
+}
+
+async function renderTeam(){
+  const [ws,ss,subs,leads]=await Promise.all([dbSelect('warriors'),dbSelect('sales_team'),dbSelect('submissions'),dbSelect('leads')]);
+  document.getElementById('w-count-chip').textContent=ws.length+' members';
+  document.getElementById('s-count-chip').textContent=ss.length+' members';
+  const mCard=(m,type)=>`
+    <div class="card" style="margin-bottom:8px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <div class="avatar">${m.avatar||m.name?.slice(0,2).toUpperCase()}</div>
+        <div style="flex:1"><div style="font-weight:600;font-size:14px">${m.name}</div><div style="font-size:12px;color:var(--sub)">${m.zone} · ${m.phone}</div></div>
+        <span class="chip ${m.active?'chip-green':'chip-gray'}">${m.active?'Active':'Off'}</span>
+      </div>
+      ${type==='warrior'
+        ?`<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip chip-warm">★ ${m.pts||0} pts</span><span class="chip chip-acc">◈ ${m.coins||0}</span><span class="chip chip-gray">${subs.filter(s=>s.warrior_id===m.id).length} reports</span></div>`
+        :`<div style="display:flex;gap:6px"><span class="chip chip-acc">${leads.filter(l=>l.assigned_to===m.id).length} leads</span><span class="chip chip-green">${leads.filter(l=>l.assigned_to===m.id&&l.stage==='Won').length} won</span></div>`}
+      <div style="font-size:11px;color:var(--hint);margin-top:8px">⬤ Supabase · Joined ${m.joined_at||''}</div>
+    </div>`;
+  document.getElementById('warriors-list').innerHTML=ws.map(m=>mCard(m,'warrior')).join('');
+  document.getElementById('sales-list').innerHTML=ss.map(m=>mCard(m,'sales')).join('');
+}
+
+async function renderProjections(){
+  const [subs,leads]=await Promise.all([dbSelect('submissions'),dbSelect('leads')]);
+  const conv=subs.length?Math.round(subs.filter(s=>s.status==='converted').length/subs.length*100):0;
+  const inds=[...new Set(subs.map(s=>s.industry))];
+  const types=[...new Set(subs.map(s=>s.type))];
+  document.getElementById('proj-stats').innerHTML=[
+    {val:conv+'%',lbl:'Conversion Rate',col:'var(--green)'},{val:subs.length,lbl:'Total Reports',col:'var(--accent)'},
+    {val:leads.length,lbl:'Leads Generated',col:'var(--warm)'},{val:inds.length,lbl:'Industries',col:'var(--purple)'},
+  ].map(s=>`<div class="stat-card"><div class="stat-val" style="color:${s.col}">${s.val}</div><div class="stat-lbl">${s.lbl}</div></div>`).join('');
+  const bar=(lbl,cnt,max,col)=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px"><span>${lbl}</span><strong>${cnt}</strong></div><div class="progress-bar"><div class="progress-fill" style="width:${max?Math.round(cnt/max*100):0}%;background:${col||''}"></div></div></div>`;
+  const maxI=Math.max(...inds.map(i=>subs.filter(s=>s.industry===i).length),1);
+  document.getElementById('proj-industry').innerHTML=inds.map(i=>bar(i.split('/')[0].trim(),subs.filter(s=>s.industry===i).length,maxI)).join('');
+  const maxT=Math.max(...types.map(t=>subs.filter(s=>s.type===t).length),1);
+  document.getElementById('proj-types').innerHTML=types.map(t=>bar(t.split('—').slice(-1)[0].trim(),subs.filter(s=>s.type===t).length,maxT,'linear-gradient(90deg,var(--warm),var(--accent))')).join('');
+  const maxP=Math.max(...PIPELINE.map(st=>leads.filter(l=>l.stage===st).length),1);
+  document.getElementById('proj-pipeline').innerHTML=`<div style="display:flex;gap:8px;align-items:flex-end;height:90px;margin-bottom:8px">`+
+    PIPELINE.map(st=>{const c=leads.filter(l=>l.stage===st).length;return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="font-weight:700;font-size:12px">${c}</div><div style="width:100%;background:rgba(0,200,232,.12);border-radius:3px;height:${Math.max(6,Math.round(c/maxP*70))}px"></div><div style="font-size:9px;color:var(--sub);text-align:center">${st.split(' ')[0]}</div></div>`;}).join('')+`</div>`;
+}
+
+function renderSupaLog(){
+  const el=document.getElementById('supa-log');
+  if(!el) return;
+  if(!state.supaLog.length){el.innerHTML=`<div class="empty-state" style="padding:28px"><div class="em-icon">⬤</div><p>No queries yet. Perform actions.</p></div>`;return;}
+  el.innerHTML=state.supaLog.map(e=>`
+    <div class="log-row">
+      <span class="log-action">${e.action}</span><span class="log-table">${e.table}</span>
+      <span class="log-rec">${e.rec}</span>
+      <span class="chip chip-green" style="font-size:10px">✓ OK</span>
+      <span class="log-ts">${e.ts}</span>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// SALES
+// ═══════════════════════════════════════════════════════
+async function initSales(){showPanel('s-home');}
+
+async function getMyLeads(){return (await dbSelect('leads')).filter(l=>l.assigned_to===state.user.id);}
+
+async function renderSHome(){
+  const ml=await getMyLeads();
+  const overdue=ml.filter(l=>daysSince(l.updated_at)>=7);
+  const warn5=ml.filter(l=>daysSince(l.updated_at)>=5&&daysSince(l.updated_at)<7);
+  document.getElementById('s-stats').innerHTML=[
+    {val:ml.length,lbl:'Assigned Leads',col:'var(--accent)'},{val:ml.filter(l=>!['Won','Lost'].includes(l.stage)).length,lbl:'Active',col:'var(--green)'},
+    {val:ml.filter(l=>l.stage==='Won').length,lbl:'Won',col:'var(--green)'},{val:overdue.length,lbl:'Overdue',col:'var(--red)'},
+  ].map(s=>`<div class="stat-card"><div class="stat-val" style="color:${s.col}">${s.val}</div><div class="stat-lbl">${s.lbl}</div></div>`).join('');
+  const alerts=[...overdue,...warn5];
+  document.getElementById('s-alerts').innerHTML=!alerts.length
+    ?`<div class="card-sm" style="font-size:13px;color:var(--hint);text-align:center;padding:14px">No urgent actions ✓</div>`
+    :alerts.map(l=>{const i=daysSince(l.updated_at);return`
+      <div class="alert ${i>=7?'alert-err':'alert-warn'}" style="margin-bottom:8px">
+        <span>${i>=7?'⚠':'!'}</span>
+        <div style="flex:1"><strong>${l.company}</strong> — ${i}d without update. ${i>=7?'Will be transferred!':'Update before 7 days.'}</div>
+        <button class="${i>=7?'btn-danger':'btn-warm'}" style="white-space:nowrap;font-size:12px;padding:7px 12px" onclick="openLeadDetail('${l.id}')">Update →</button>
+      </div>`;}).join('');
+  document.getElementById('s-recent').innerHTML=ml.slice(0,3).map(l=>leadCard(l)).join('');
+}
+
+function leadCard(l){
+  const idle=daysSince(l.updated_at);
+  return`<div class="card" style="cursor:pointer;border-left:3px solid ${idle>=7?'var(--red)':idle>=5?'var(--warm)':'var(--green)'};border-radius:0 var(--r-lg) var(--r-lg) 0" onclick="openLeadDetail('${l.id}')">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+      <div><div style="font-weight:700;font-size:15px">${l.company}</div><div style="font-size:12px;color:var(--sub);margin-top:2px">${l.industry}</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
+        <span class="chip ${l.opportunity==='High'?'chip-green':l.opportunity==='Medium'?'chip-warm':'chip-gray'}">${l.opportunity}</span>
+        <span class="chip chip-acc">${l.stage}</span>
+      </div>
+    </div>
+    <div style="font-size:13px;color:var(--txt);line-height:1.5;margin-bottom:8px">${(l.summary||'').slice(0,110)}...</div>
+    <div style="font-size:12px;color:${idle>=7?'var(--red)':idle>=5?'var(--warm)':'var(--hint)'}">⬤ ${idle===0?'Updated today':idle+'d ago'}</div>
+  </div>`;
+}
+
+async function renderSLeads(){
+  const ml=await getMyLeads();
+  document.getElementById('s-lead-chip').textContent=ml.length+' leads';
+  document.getElementById('s-leads-list').innerHTML=!ml.length
+    ?`<div class="empty-state"><div class="em-icon">▲</div><p>No leads assigned yet</p></div>`
+    :ml.map(l=>leadCard(l)).join('');
+}
+
+async function renderPipeline(){
+  const ml=await getMyLeads();
+  document.getElementById('s-pipeline').innerHTML=PIPELINE.map(st=>{
+    const cards=ml.filter(l=>l.stage===st);
+    return`<div class="pipeline-col">
+      <div class="pipeline-hdr">${st} <span style="opacity:.6">(${cards.length})</span></div>
+      ${cards.map(l=>`<div class="pipeline-card" onclick="openLeadDetail('${l.id}')">
+        <div class="pc-co">${l.company}</div><div class="pc-meta">${l.opportunity} opp</div>
+        <div class="pc-idle" style="color:${daysSince(l.updated_at)>=7?'var(--red)':daysSince(l.updated_at)>=5?'var(--warm)':'var(--hint)'}">${daysSince(l.updated_at)===0?'Today':daysSince(l.updated_at)+'d ago'}</div>
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+async function openLeadDetail(lid){
+  const leads=await dbSelect('leads');
+  const l=leads.find(x=>x.id===lid);
+  if(!l) return;
+  state.selectedLeadId=lid;
+  const history=await dbSelect('lead_history');
+  const lh=history.filter(h=>h.lead_id===lid);
+  const idle=daysSince(l.updated_at);
+  document.getElementById('s-detail-content').innerHTML=`
+    ${idle>=7?`<div class="alert alert-err" style="margin-bottom:14px"><span>⚠</span><strong>7-day rule:</strong> Update stage now to retain this lead.</div>`:''}
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px">
+      <div><h2 style="font-size:22px;font-weight:800;margin-bottom:4px">${l.company}</h2><div style="color:var(--sub);font-size:14px">${l.industry} · ${l.type}</div></div>
+      <div style="display:flex;gap:8px;flex-direction:column;align-items:flex-end">
+        <span class="chip ${l.opportunity==='High'?'chip-green':l.opportunity==='Medium'?'chip-warm':'chip-gray'}">${l.opportunity}</span>
+        <span class="chip ${idle>=7?'chip-red':idle>=5?'chip-warm':'chip-acc'}">${idle===0?'Today':idle+'d inactive'}</span>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-size:11px;color:var(--sub);font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">LEAD BRIEFING (Admin)</div>
+      <div style="font-size:14px;line-height:1.7">${l.summary}</div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-size:11px;color:var(--sub);font-weight:700;margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px">UPDATE STAGE</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        ${PIPELINE.map(st=>`<button onclick="updateLeadStage('${l.id}','${st}')" style="background:${l.stage===st?'rgba(0,200,232,.15)':'transparent'};border:1.5px solid ${l.stage===st?'var(--accent)':'var(--border)'};border-radius:var(--r-md);color:${l.stage===st?'var(--accent)':'var(--sub)'};padding:8px 14px;cursor:pointer;font-size:13px;font-family:inherit">${st}</button>`).join('')}
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-size:11px;color:var(--sub);font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">ADD UPDATE</div>
+      <textarea class="f-input f-textarea" id="note-inp" style="min-height:75px;margin-bottom:10px" placeholder="Meeting outcome, next steps, key info..."></textarea>
+      <button class="btn-save" style="font-size:13px;padding:10px 20px" onclick="saveNote('${l.id}')">Save → Supabase ⬤</button>
+    </div>
+    ${l.notes?`<div class="card" style="margin-bottom:14px"><div style="font-size:11px;color:var(--sub);font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">NOTES</div><div style="font-size:13px;line-height:1.7;white-space:pre-line">${l.notes}</div></div>`:''}
+    <div class="card">
+      <div style="font-size:11px;color:var(--sub);font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">STAGE HISTORY · ⬤ Supabase</div>
+      ${[...lh].reverse().map(h=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>${h.stage}</span><span style="color:var(--hint)">${h.created_at}</span></div>`).join('')}
+    </div>`;
+  showPanel('s-detail');
+}
+
+async function updateLeadStage(lid,stage){
+  await dbUpdate('leads',lid,{stage,updated_at:today()});
+  await dbInsert('lead_history',{lead_id:lid,stage});
+  toast('Stage updated → '+stage+' · Saved to Supabase');
+  openLeadDetail(lid);
+}
+
+async function saveNote(lid){
+  const note=document.getElementById('note-inp')?.value.trim();
+  if(!note) return;
+  const leads=await dbSelect('leads');
+  const l=leads.find(x=>x.id===lid);
+  const newNotes=(l?.notes?l.notes+'\n':'')+note;
+  await dbUpdate('leads',lid,{notes:newNotes,updated_at:today()});
+  toast('Note saved to Supabase ⬤');
+  openLeadDetail(lid);
+}
+
+// ── BOOT ──────────────────────────────────────────────
+window.onload = () => { autoLoadConfig(); };
+</script>
+</body>
+</html>
